@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>你們真的沒在一起嗎</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+/* VOICE tender story, read by counsellors and the public; few hues, air
+   IDEA a story told one screen at a time, lines drifting in by themselves like a chat being typed
+   PICTURE two group chats reading the same bond two ways; drawn head-and-shoulder portraits beside every line
+   COLOUR asexual flag softened: charcoal, greys, white; soft purple only for titles
+   TYPE Noto Serif TC titles, Noto Sans TC narration and thoughts, Huninn rounded for spoken lines only
+   LAYOUT a one-screen player: top bar, scene up to 680px, bottom controls; full-read mode stacks every screen */
+:root{color-scheme:light dark;--bg:light-dark(#faf9f7,#1b1a1e);--paper:light-dark(#ffffff,#24232a);--ink:light-dark(#2e2c31,#ecebef);--soft:light-dark(#6f6b75,#a8a4af);--g1:light-dark(#f1f0f2,#2a292f);--g2:light-dark(#e3e1e6,#37353d);--g3:light-dark(#c9c6cd,#4c4953);--g4:light-dark(#9d99a3,#706c77);--line:light-dark(#e4e2e7,#34323a);--pu:light-dark(#7a62a0,#c7b2e3);--lav:light-dark(#e9e0f3,#3a3047);--skin:light-dark(#ffffff,#d9d6dd);--b1:light-dark(#ecebee,#232227);--b2:light-dark(#e4e2e6,#27262c);--b3:light-dark(#f2f1f3,#211f25)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+a{color:var(--ink);text-decoration-color:var(--g3);text-underline-offset:3px}
+h1,h2,h3,h4{margin:0}
+.side{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.blobs{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.top{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:10px;border-bottom:1px solid var(--line)}
+.top .ttl{font:700 17px/1.3 "Noto Serif TC",serif;color:var(--pu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ch{font-size:14px;color:var(--soft);white-space:nowrap}
+.top .sp{flex:1}
+.pill{font:500 14px/1 "Noto Sans TC",sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:10px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.pill:hover{border-color:var(--g3)}
+.menu{position:absolute;right:max(5vw,16px);top:calc(100% + 6px);background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:8px;display:grid;min-width:220px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.menu button{font:500 16px/1.3 "Noto Sans TC",sans-serif;text-align:left;color:var(--ink);background:none;border:0;border-radius:10px;padding:11px 12px;cursor:pointer}
+.menu button:hover{background:var(--g1)}
+.stage{position:relative;z-index:1;overflow-y:auto;display:grid;padding-block:clamp(20px,4vh,44px)}
+.sc{width:100%;max-width:680px;margin:min(5vh,40px) auto auto}
+.sc.cover{margin:auto}
+body:not(.read) .sc:not(.on){display:none}
+body:not(.read) .wait{display:none}
+body.read .stage{display:block}
+body.read .sc{margin:0 auto 80px}
+body.read .bot{display:none}
+.bot{position:relative;z-index:5;padding-top:10px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:grid;gap:10px}
+.prog{display:flex;gap:4px;max-width:680px;width:100%;margin:0 auto}
+.prog i{height:4px;border-radius:2px;background:var(--g2);overflow:hidden;display:block}
+.prog i b{display:block;height:100%;background:var(--ink);width:0;transition:width .3s}
+.ctr{display:flex;gap:10px;justify-content:space-between;align-items:center;max-width:680px;width:100%;margin:0 auto}
+.ctr .hint{font-size:13px;color:var(--soft);text-align:center;flex:1}
+.nb{font:700 16px/1 "Noto Sans TC",sans-serif;border-radius:999px;padding:14px 22px;min-height:48px;min-width:6.5em;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);white-space:nowrap}
+.nb.gh{background:transparent;color:var(--ink);border-color:var(--g3)}
+.nb:disabled{opacity:.35;cursor:default}
+button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--g3);outline-offset:2px}
+.hl{background:linear-gradient(transparent 60%,var(--lav) 60%,var(--lav) 92%,transparent 92%);padding:0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.cover h1{font:900 clamp(38px,8vw,64px)/1.15 "Noto Serif TC",serif;color:var(--pu);text-wrap:balance}
+.cover .sub{font-size:clamp(18px,2.6vw,22px);font-weight:500;margin:14px 0 4px}
+.cover .meta{font-size:14px;color:var(--soft);margin:0}
+.chats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:26px 0 22px}
+.chat{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:12px 14px 16px}
+.chat .hd,.end .hd{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:10px;font-weight:700;font-size:15px}
+.chat .hd i,.end .hd i{width:28px;height:28px;border-radius:50%;flex:none;background:var(--g3)}
+.chat.co .hd i{background:var(--paper);border:2px solid var(--ink)}
+.chat .hd small{font-weight:400;color:var(--soft);margin-left:auto;font-size:13px}
+.m{margin:7px 0}
+.m b{display:block;font-size:13px;font-weight:500;color:var(--soft)}
+.m span{display:inline-block;padding:8px 14px;border-radius:4px 18px 18px 18px;background:var(--g1);font:16px/1.55 "Huninn","Noto Sans TC",sans-serif}
+.chh{margin-bottom:26px}
+.chh .k{font-size:14px;color:var(--soft);margin-bottom:4px}
+.chh h2{font:900 clamp(28px,4.6vw,38px)/1.3 "Noto Serif TC",serif;color:var(--pu);text-wrap:balance}
+.chh p{color:var(--soft);margin:10px 0 0;font-size:16px}
+.when{font-size:14px;font-weight:700;color:var(--soft);margin:26px 0 8px;padding-bottom:6px;border-bottom:1px dashed var(--g3)}
+.chh+.when,.past .when{margin-top:0}
+.ln{display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:12px;row-gap:3px;margin:14px 0;align-items:start}
+.ln>b{display:contents}
+.ln .av{grid-column:1;grid-row:1/3;width:46px;height:46px}
+.ln>b span{grid-column:2;grid-row:1;font-size:13px;font-weight:700;color:var(--soft);line-height:1.4}
+.ln>p{grid-column:2;grid-row:2;margin:0;background:var(--g1);padding:9px 16px;border-radius:4px 20px 20px 20px;font:18px/1.65 "Huninn","Noto Sans TC",sans-serif;justify-self:start}
+.ln.yq>p{background:var(--g2)}
+.ln.zq>p{background:var(--paper);border:1.5px solid var(--g3)}
+.think{font-size:17px;line-height:1.85;margin:16px 0 16px 58px;padding:2px 0 2px 16px;border-left:3px solid var(--g3)}
+.think small{display:block;font-size:13px;color:var(--soft)}
+.narr{color:var(--soft);margin:14px 0}
+.note{font-size:14px;line-height:1.7;color:var(--soft);background:var(--g1);border-radius:12px;padding:12px 16px;margin:14px 0}
+.past{background:var(--g1);border-radius:24px;padding:22px clamp(16px,3vw,26px);margin-top:30px}
+.past .big{font:900 clamp(30px,5vw,40px)/1.2 "Noto Serif TC",serif;color:var(--soft);margin-bottom:16px}
+.past .ln>p,.past .note{background:var(--paper)}
+.ask{background:var(--paper);border:1.5px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,26px);margin:18px 0}
+.ask .tag{font-size:13px;font-weight:700;color:var(--soft);margin-bottom:4px}
+.ask h4{font:700 clamp(20px,3vw,24px)/1.4 "Noto Serif TC",serif;color:var(--pu);margin-bottom:16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;cursor:pointer;min-height:50px}
+.opt:hover{border-color:var(--g3)}
+.opt[aria-pressed=true]{border-color:var(--ink);background:var(--g2)}
+.opt input{width:20px;height:20px;accent-color:#2e2c31;flex:none}
+.opt .k{font-weight:700;flex:none}
+.btn{font:700 16px/1 "Noto Sans TC",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:13px 22px;margin-top:14px;cursor:pointer;min-height:46px}
+.btn.gh{background:transparent;color:var(--soft);border:1.5px solid var(--line)}
+.fb{margin-top:16px;padding:14px 18px;border-radius:14px;background:var(--g1);border-left:4px solid var(--ink)}
+.fb p{margin:0}
+.boxes{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:22px 0 10px;padding:22px 12px;background:var(--paper);border-radius:20px}
+.bx{border:2px solid var(--ink);border-radius:10px;padding:10px 20px;font-weight:700}
+.bx.d{border-style:dashed;color:var(--soft);border-color:var(--g3)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px;margin:18px 0 6px}
+.flip{font:inherit;color:var(--ink);text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;display:grid}
+.flip>span{grid-area:1/1;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.flip .front{align-items:center}
+.flip .front b{margin:auto}
+.flip .back{visibility:hidden}
+.flip[aria-pressed=true] .front{visibility:hidden}
+.flip[aria-pressed=true] .back{visibility:visible}
+.flip .back b{font-size:16px}
+.flip .txt{font-size:16px;line-height:1.7;flex:1}
+.flip b{font:700 19px/1.4 "Noto Serif TC",serif;color:var(--pu)}
+.flip .hint{font-size:13px;color:var(--soft)}
+.flip[aria-pressed=true]{background:var(--g1);border-color:var(--g3)}
+.flip .front b,.qc span{display:block;width:fit-content;max-width:100%;text-align:left;text-wrap:balance}
+.form{background:var(--paper);border:1px solid var(--g3);border-radius:10px;padding:12px 16px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 12px 58px}
+.form b{width:100%;font-size:13px;color:var(--soft)}
+.form span{white-space:nowrap}
+.form span::before{content:"";display:inline-block;width:13px;height:13px;border:1.5px solid var(--ink);border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stop{margin-top:14px;padding-top:12px;border-top:1px dashed var(--g3)}
+.stop .k{font-size:13px;font-weight:700;color:var(--soft);margin-bottom:6px}
+.stop p{margin:8px 0 0;font-size:16px}
+.bxs{display:flex;flex-wrap:wrap;gap:6px}
+.bxs span{border:1.5px solid var(--ink);border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700}
+.bxs span.d{border-style:dashed;color:var(--soft);border-color:var(--g3)}
+.qc{justify-content:flex-start;align-items:center;flex-direction:column;gap:12px}
+.qc small{display:block;width:100%;font:14px/1.5 "Huninn","Noto Sans TC",sans-serif;color:var(--soft);border-bottom:1px dashed var(--g3);padding-bottom:8px;text-align:left}
+.qc span{margin-block:auto}
+.said{background:var(--g1);border-radius:14px;padding:14px 16px;margin:0 0 14px;font-size:16px}
+.said b{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
+.said q{font-family:"Huninn","Noto Sans TC",sans-serif;quotes:"「" "」"}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tab{font:700 16px/1.2 "Noto Sans TC",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px 14px 0 0;padding:12px 6px;cursor:pointer;min-height:50px}
+.tab[aria-selected=true]{background:var(--paper);border-color:var(--ink);border-bottom-color:var(--paper);position:relative;z-index:1}
+.tab .seen{display:block;font-size:12px;font-weight:400;color:var(--soft);margin-top:3px}
+.tp{border:1.5px solid var(--ink);border-radius:0 0 16px 16px;padding:12px 14px;margin-top:-1.5px}
+.trio{display:grid;gap:10px;margin:14px 0}
+.tri{display:grid;gap:8px;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:16px}
+.tri h4{font-size:16px}
+.tri .bxs{display:flex;flex-wrap:wrap;gap:6px}
+.tri .bxs span{border:1.5px solid var(--ink);border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700}
+.tri .bxs span.d{border-style:dashed;color:var(--soft);border-color:var(--g3)}
+.tri p{margin:0;font-size:16px}
+.sort{display:grid;gap:10px}
+.row{display:grid;gap:8px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.row .it{font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.seg button{font:500 14px/1.2 "Noto Sans TC",sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:10px 4px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.lead2{margin:-6px 0 16px;color:var(--soft);font-size:16px}
+.narr.ind{margin-left:58px}
+.fb p.soft{color:var(--soft)}
+.draft{text-align:right;margin:8px 0}
+.draft .dt{display:inline-block;min-height:2.4em;padding:8px 14px;border-radius:18px 4px 18px 18px;border:1.5px dashed var(--g3);color:var(--soft);font:16px/1.55 "Huninn","Noto Sans TC",sans-serif;text-decoration:line-through}
+.draft.typing .dt{text-decoration:none;color:var(--ink)}
+.draft.typing .dt::after{content:"";display:inline-block;width:2px;height:1.1em;background:var(--ink);margin-left:2px;vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+body:not(.read) .draft.gone{display:none}
+.note .ext{display:block;margin-top:8px;color:var(--g4);font-size:13px}
+.fb p+p{margin-top:8px}
+.ofb{margin:-4px 0 4px 16px;padding-left:12px;border-left:2px solid var(--g3);font-size:15px;color:var(--soft)}
+.intro{font-size:18px;margin:24px 0 14px;max-width:34em}
+.how{margin:0 0 8px;padding-left:1.2em;color:var(--soft);font-size:15px}
+.how li{margin:4px 0}
+.col{background:var(--g1);border-radius:12px;padding:10px;min-height:92px}
+.col h5{margin:0 0 6px;font-size:14px}
+.col div{font-size:13px;line-height:1.45;background:var(--paper);border-radius:6px;padding:5px 7px;margin-top:5px}
+.end{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:14px 16px;margin:20px 0}
+.end .typing{font-size:13px;color:var(--soft);text-align:right;margin:8px 0}
+.end .mine{text-align:right}
+.end .mine span{background:var(--ink);color:var(--bg);border-radius:18px 4px 18px 18px;text-align:left}
+.big2 h2{font:900 clamp(28px,4.6vw,38px)/1.3 "Noto Serif TC",serif;color:var(--pu);margin-bottom:22px;text-wrap:balance}
+.big2 h2.one{word-break:keep-all;font-size:clamp(24px,6.8vw,38px)}
+@media(min-width:720px){.big2 h2.one{white-space:nowrap}}
+.three{display:grid;gap:18px;border-top:1.5px solid var(--g3);padding-top:24px}
+.endline{border-top:1.5px solid var(--g3);margin-top:6px}
+.three p{margin:0;font-size:clamp(19px,2.6vw,21px);line-height:2;font-weight:400}
+.lead{color:var(--soft);margin:-8px 0 20px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px}
+.qc{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:18px 18px 20px;font-size:19px;line-height:1.6;font-weight:500;min-height:150px;display:flex;align-items:center;justify-content:center}
+.refs p,.refs li{font-size:15px;line-height:1.75}
+.refs ul{padding-left:1.1em;margin:8px 0}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr)}
+.refs details{margin-top:12px}
+.refs summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.refs .foot .sig{display:block;margin-top:6px;font-size:12px;color:#b3afb8;letter-spacing:.04em}
+.refs .foot{font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:14px;margin-top:22px}
+@media(max-width:560px){.narr.ind{margin-left:50px}.form{margin-left:0}.chats{grid-template-columns:minmax(0,1fr)}.ln{grid-template-columns:40px minmax(0,1fr);column-gap:10px}.ln .av{width:40px;height:40px}.think{margin-left:0}.board{grid-template-columns:minmax(0,1fr)}.tab{font-size:14px}.top .ch{display:none}.ctr .hint{display:none}}
+@media(prefers-reduced-motion:no-preference){.sc.enter{animation:in .45s ease both}.sc.leave{animation:out .3s ease both}.st.pop{animation:pop .55s ease both}.cover .m{animation:pop .5s ease both}.cover .m+.m{animation-delay:.3s}.cover .co .m{animation-delay:.45s}.cover .co .m+.m{animation-delay:.7s}}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes out{to{opacity:0;transform:translateY(-10px) scale(.98);filter:blur(2px)}}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<svg class="blobs" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+  <defs><filter id="cr" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter></defs>
+  <g filter="url(#cr)">
+    <ellipse cx="90" cy="18" rx="170" ry="62" fill="var(--b1)"/>
+    <ellipse cx="560" cy="6" rx="150" ry="46" fill="var(--b3)"/>
+    <ellipse cx="990" cy="70" rx="110" ry="110" fill="var(--b2)"/>
+    <ellipse cx="0" cy="300" rx="70" ry="140" fill="var(--b2)"/>
+    <ellipse cx="1000" cy="420" rx="60" ry="130" fill="var(--b1)"/>
+    <ellipse cx="200" cy="610" rx="150" ry="58" fill="var(--b3)"/>
+    <ellipse cx="700" cy="604" rx="130" ry="44" fill="var(--b1)"/>
+  </g>
+</svg>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="ring"><circle cx="24" cy="24" r="24"/></clipPath>
+    <symbol id="base" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="var(--g1)"/></symbol>
+    <symbol id="av-yq" viewBox="0 0 48 48"><g clip-path="url(#ring)"><circle cx="24" cy="24" r="24" fill="var(--g2)"/><path d="M13.5 22c0-8 4.6-12.6 10.5-12.6S34.5 14 34.5 22c0 5 1 8.4 2.6 10.4-3 1.6-6.4 1-8.4-1.2V22H19.3v9.2c-2 2.2-5.4 2.8-8.4 1.2 1.6-2 2.6-5.4 2.6-10.4z" fill="var(--ink)"/><path d="M7 50c0-10 7-16 17-16s17 6 17 16z" fill="var(--g3)"/><path d="M19.5 34.6l4.5 4.4 4.5-4.4" fill="none" stroke="var(--paper)" stroke-width="1.6"/><rect x="21" y="28" width="6" height="7" rx="2" fill="var(--skin)" stroke="var(--g3)" stroke-width="1"/><circle cx="24" cy="21" r="9" fill="var(--skin)" stroke="var(--g3)" stroke-width="1.2"/><path d="M15 20.6c.5-6.6 4.2-10.2 9-10.2s8.5 3.6 9 10.2c-2.2-1-4.2-3.6-5.2-6.2-1 2.4-2.4 4-3.8 4.8-1.4-.8-2.8-2.4-3.8-4.8-1 2.6-3 5.2-5.2 6.2z" fill="var(--ink)"/></g></symbol>
+    <symbol id="av-zq" viewBox="0 0 48 48"><g clip-path="url(#ring)"><circle cx="24" cy="24" r="24" fill="var(--g1)"/><path d="M14 22c0-8 4.5-12.5 10-12.5S34 14 34 22v15H14z" fill="var(--g4)"/><path d="M7 50c0-10 7-16 17-16s17 6 17 16z" fill="var(--paper)" stroke="var(--g3)" stroke-width="1.4"/><rect x="21" y="28" width="6" height="7" rx="2" fill="var(--skin)" stroke="var(--g3)" stroke-width="1"/><circle cx="24" cy="21" r="9" fill="var(--skin)" stroke="var(--g3)" stroke-width="1.2"/><path d="M15 20c.4-6 4-9.6 9-9.6s8.6 3.6 9 9.6c-3-.4-6.5-2.4-8.6-5-1.8 2.6-5.6 4.6-9.4 5z" fill="var(--g4)"/></g></symbol>
+    <symbol id="av-xr" viewBox="0 0 48 48"><g clip-path="url(#ring)"><circle cx="24" cy="24" r="24" fill="var(--g1)"/><path d="M7 50c0-10 7-16 17-16s17 6 17 16z" fill="var(--g3)"/><rect x="21" y="28" width="6" height="7" rx="2" fill="var(--skin)" stroke="var(--g3)" stroke-width="1"/><circle cx="24" cy="7.5" r="5" fill="var(--soft)"/><circle cx="24" cy="21" r="9" fill="var(--skin)" stroke="var(--g3)" stroke-width="1.2"/><path d="M15 20a9 9 0 0 1 18 0c-3-2.6-6-3.6-9-3.6s-6 1-9 3.6z" fill="var(--soft)"/></g></symbol>
+    <symbol id="av-fr" viewBox="0 0 48 48"><g clip-path="url(#ring)"><circle cx="24" cy="24" r="24" fill="var(--g1)"/><path d="M7 50c0-10 7-16 17-16s17 6 17 16z" fill="var(--g4)"/><rect x="21" y="28" width="6" height="7" rx="2" fill="var(--skin)" stroke="var(--g3)" stroke-width="1"/><path d="M31 13c6 0 8 6 6 13-1-3-3-5-6-6z" fill="var(--ink)"/><circle cx="24" cy="21" r="9" fill="var(--skin)" stroke="var(--g3)" stroke-width="1.2"/><path d="M15 20a9 9 0 0 1 18 0c-4-1.2-7-3.4-8.4-5.6-1.8 2.6-5 4.6-9.6 5.6z" fill="var(--ink)"/></g></symbol>
+    <symbol id="av-co" viewBox="0 0 48 48"><g clip-path="url(#ring)"><circle cx="24" cy="24" r="24" fill="var(--g1)"/><path d="M7 50c0-10 7-16 17-16s17 6 17 16z" fill="var(--g2)" stroke="var(--g3)" stroke-width="1"/><path d="M19 35l5 5 5-5" fill="none" stroke="var(--g4)" stroke-width="1.4"/><rect x="21" y="28" width="6" height="7" rx="2" fill="var(--skin)" stroke="var(--g3)" stroke-width="1"/><circle cx="24" cy="21" r="9" fill="var(--skin)" stroke="var(--g3)" stroke-width="1.2"/><path d="M15 19.5a9 9 0 0 1 18 0c0 2-1 3-1 3-1-3-4-5.6-9-5.6-4 0-6 2-7 5-1-1-1-1.6-1-2.4z" fill="var(--g4)"/></g></symbol>
+    <symbol id="av-mom" viewBox="0 0 48 48"><g clip-path="url(#ring)"><circle cx="24" cy="24" r="24" fill="var(--g1)"/><path d="M7 50c0-10 7-16 17-16s17 6 17 16z" fill="var(--soft)"/><rect x="21" y="28" width="6" height="7" rx="2" fill="var(--skin)" stroke="var(--g3)" stroke-width="1"/><g fill="var(--g4)"><circle cx="16" cy="18" r="3.6"/><circle cx="19" cy="13.6" r="3.8"/><circle cx="24" cy="12" r="4"/><circle cx="29" cy="13.6" r="3.8"/><circle cx="32" cy="18" r="3.6"/><circle cx="15.6" cy="23" r="3"/><circle cx="32.4" cy="23" r="3"/></g><circle cx="24" cy="22" r="8.4" fill="var(--skin)" stroke="var(--g3)" stroke-width="1.2"/></g></symbol>
+    <symbol id="av-th" viewBox="0 0 48 48"><g clip-path="url(#ring)"><circle cx="24" cy="24" r="24" fill="var(--g1)"/><path d="M7 50c0-10 7-16 17-16s17 6 17 16z" fill="var(--g3)"/><path d="M17 35h14l-7 7z" fill="var(--paper)"/><rect x="21" y="28" width="6" height="7" rx="2" fill="var(--skin)" stroke="var(--g3)" stroke-width="1"/><ellipse cx="33" cy="23" rx="3.4" ry="4" fill="var(--soft)"/><circle cx="24" cy="21" r="9" fill="var(--skin)" stroke="var(--g3)" stroke-width="1.2"/><path d="M15 20a9 9 0 0 1 18 0c-5 0-9-2-11-4.6-1.4 2-3.6 3.6-7 4.6z" fill="var(--soft)"/><g fill="none" stroke="var(--ink)" stroke-width="1.2"><circle cx="20.4" cy="22.4" r="2.6"/><circle cx="27.6" cy="22.4" r="2.6"/><path d="M23 22.4h2"/></g></g></symbol>
+    <symbol id="av-nu" viewBox="0 0 48 48"><g clip-path="url(#ring)"><circle cx="24" cy="24" r="24" fill="var(--g1)"/><path d="M7 50c0-10 7-16 17-16s17 6 17 16z" fill="var(--paper)" stroke="var(--g3)" stroke-width="1.4"/><rect x="28" y="38" width="7" height="5" rx="1" fill="var(--g4)"/><rect x="21" y="28" width="6" height="7" rx="2" fill="var(--skin)" stroke="var(--g3)" stroke-width="1"/><path d="M14.5 22c0-7.5 4-11.5 9.5-11.5s9.5 4 9.5 11.5v6h-3v-7h-13v7h-3z" fill="var(--ink)"/><circle cx="24" cy="21" r="9" fill="var(--skin)" stroke="var(--g3)" stroke-width="1.2"/><path d="M15 20a9 9 0 0 1 18 0c-6-.4-10-2.4-12-5-1 2-3 4-6 5z" fill="var(--ink)"/></g></symbol>
+    <symbol id="av-sw" viewBox="0 0 48 48"><g clip-path="url(#ring)"><circle cx="24" cy="24" r="24" fill="var(--g1)"/><path d="M7 50c0-10 7-16 17-16s17 6 17 16z" fill="var(--g4)"/><path d="M19 34l5 14 5-14" fill="var(--paper)"/><path d="M20 35l4 9 4-9" fill="none" stroke="var(--ink)" stroke-width="1"/><rect x="22" y="43" width="4" height="5" fill="var(--paper)" stroke="var(--ink)" stroke-width=".8"/><rect x="21" y="28" width="6" height="7" rx="2" fill="var(--skin)" stroke="var(--g3)" stroke-width="1"/><path d="M14.5 21c0-7 4-11 9.5-11s9.5 4 9.5 11c0 4-1 7-2 9h-2.5l.5-9h-11l.5 9H16.5c-1-2-2-5-2-9z" fill="var(--g4)"/><circle cx="24" cy="21" r="9" fill="var(--skin)" stroke="var(--g3)" stroke-width="1.2"/><path d="M15 20a9 9 0 0 1 18 0c-2-2.4-5-3.4-9-3.4-1.6-1.4-3-1.6-4.4-1-2 .8-3.4 2.4-4.6 4.4z" fill="var(--g4)"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="top side">
+  <span class="ttl">你們真的沒在一起嗎？</span>
+  <span class="ch" id="chap">開頭</span>
+  <span class="sp"></span>
+  <button class="pill" id="menuB" aria-expanded="false" aria-controls="menu">章節</button>
+  <button class="pill" id="readB">全文閱讀</button>
+  <div class="menu" id="menu" hidden></div>
+</header>
+
+<main class="stage side" id="stage">
+
+<section class="sc cover" data-ch="0">
+  <h1><span class="hl">你們真的沒在一起嗎？</span></h1>
+  <p class="sub">一段沒有心動、卻很重要的關係</p>
+  <p class="meta">互動故事・約 6 到 8 分鐘｜酷兒柏拉圖式關係（QPR）的命名詮釋權</p>
+  <p class="intro">在這個故事中，你會跟著予喬和芷晴，經歷一段一直被問「你們到底是什麼關係」的日子。途中有幾個小問題想問你，都沒有標準答案。</p>
+  <ul class="how">
+    <li>對話會自己一句一句出現；想快一點，點一下畫面就能呈現全貌。</li>
+    <li>遇到問題會停下來，看完按「繼續」。</li>
+    <li>右上角可以跳到任何一章，或一次看完全文。</li>
+  </ul>
+</section>
+
+<section class="sc" data-ch="1">
+  <div class="chh"><div class="k">第一章</div><h2><span class="hl">同一段關係，不一樣的答案</span></h2><p>予喬是女同志，芷晴是泛性戀。兩人認識六年，都很清楚彼此沒有心動。</p></div>
+  <div class="when st">好一陣子・兩人手機裡的兩個群組</div>
+  <div class="chats st">
+    <div class="chat">
+      <div class="hd"><i></i>🩶✨<small>11 位朋友</small></div>
+      <div class="m"><b>小柔</b><span>欸予喬生日，芷晴會來吧😏</span></div>
+      <div class="m"><b>Ivy</b><span>你們到底什麼時候要公開？</span></div>
+    </div>
+    <div class="chat co">
+      <div class="hd"><i></i>公司群組<small>專案三組</small></div>
+      <div class="m"><b>佩君</b><span>芷晴，你朋友又來接你囉～</span></div>
+      <div class="m"><b>俊宏</b><span>你們關係真好，以後結婚伴娘就她了吧！</span></div>
+    </div>
+  </div>
+  <div class="when st">那天晚上・予喬的生日聚會，書店打烊後</div>
+  <div class="ln xr st"><b>小柔</b><p>你們真的不是喔？兩個女生關係這麼好，又都不是異性戀。</p></div>
+  <div class="ln yq st"><b>予喬</b><p>真的沒有啦。我們聊過這個，兩個人都很確定。</p></div>
+  <div class="ln xr st"><b>小柔</b><p>聊過？那就是有想過嘛～</p></div>
+  <div class="think st"><small>予喬心裡想</small>解釋得越多，越像在掩飾。</div>
+  <div class="when st">隔天・芷晴的辦公室</div>
+  <div class="ln co st"><b>同事</b><p>你們感情好好喔，就像我大學的好姊妹。</p></div>
+  <div class="think st"><small>芷晴心裡想</small>我覺得她不像是我的閨蜜，也知道她不是我的女友，可是我也說不出她是什麼。所以有時候我乾脆說「像室友一樣的好朋友」，省得解釋。</div>
+  <div class="ask st hold" id="q1">
+    <div class="tag">換你想想</div>
+    <h4>如果你是旁觀者，你覺得她們是？</h4>
+    <div class="opts">
+      <button class="opt" aria-pressed="false"><span class="k">A</span>情侶，只是還沒意識到、或還沒準備好</button>
+      <button class="opt" aria-pressed="false"><span class="k">B</span>很要好的閨蜜</button>
+      <button class="opt" aria-pressed="false"><span class="k">C</span>我想先聽她們自己怎麼說</button>
+    </div>
+    <div class="fb" hidden><p>A 和 B，可能是我們最熟悉的兩種答案。但如果不急著替她們選一個身分，也許可以先問問她們自己怎麼看待這段關係。有時候，我們需要的不是更快找到答案，而是多了解一點。</p></div>
+  </div>
+</section>
+
+<section class="sc" data-ch="2">
+  <div class="chh"><div class="k">第二章</div><h2><span class="hl">當別人的答案，變成自己的疑問</span></h2><p>旁人的話，聽久了，慢慢變成對自己的懷疑。</p></div>
+  <div class="when st">那一週・芷晴和大學好友吃飯</div>
+  <div class="ln fr st"><b>好友</b><p>你是泛性戀耶，男生女生都可以，你們又這麼好，怎麼可能沒感覺？</p></div>
+  <div class="ln zq st"><b>芷晴</b><p>泛性戀不代表對誰都會心動吧。</p></div>
+  <div class="ln fr st"><b>好友</b><p>那你怎麼確定？說不定只是還沒發現。</p></div>
+  <div class="when st">週末・媽媽打來的電話</div>
+  <div class="ln mom st"><b>媽媽</b><p>你跟那個予喬感情再好，還是要多認識其他人。女生朋友以後還是要各自嫁人啊。</p></div>
+  <div class="when st">那天深夜</div>
+  <div class="think st"><small>芷晴心裡想</small>她生病，我會第一個衝去醫院；有好消息，我第一個想告訴她。可是我從來沒有想跟她交往。這樣算喜歡嗎？大家都這樣說，會不會真的是我自己沒想清楚？</div>
+  <div class="boxes st" aria-label="朋友、戀人，和一個問號"><span class="bx">朋友</span><span class="bx">戀人</span><span class="bx d">？</span></div>
+  <p class="narr st">當手上只有「朋友」和「戀人」兩種框架，「說不出來的關係」就很容易變成「我很奇怪」。</p>
+  <div class="ask st hold" id="q2">
+    <div class="tag">換你想想・可複選</div>
+    <h4>以下哪些感受，一定代表戀愛的「喜歡」？</h4>
+    <div class="opts" id="q2o">
+      <label class="opt"><input type="checkbox" id="c1">有好消息，第一個想告訴她</label>
+      <p class="ofb" hidden>很多人有好消息，第一個想告訴的是家人或摯友。這是親近，不一定是戀愛。</p>
+      <label class="opt"><input type="checkbox" id="c2">她生病時，想陪在她身邊</label>
+      <p class="ofb" hidden>研究者把照顧與陪伴的連結稱為「照顧性」，和戀愛吸引不是同一件事（van Anders, 2015）。</p>
+      <label class="opt"><input type="checkbox" id="c3">想一起規劃十年後的生活</label>
+      <p class="ofb" hidden>會一起規劃未來的，也可能是家人、室友，或是一段 QPR。</p>
+      <label class="opt"><input type="checkbox" id="c4">想跟她交往，成為戀人</label>
+      <p class="ofb" hidden>這一項最接近戀愛的喜歡。但有沒有這種感覺，只有芷晴本人能回答。</p>
+    </div>
+    <div class="fb" hidden><p>同樣的感受，對不同的人意義不一樣。哪一項算是「喜歡」，只有當事人自己能說明。</p></div>
+  </div>
+</section>
+
+<section class="sc" data-ch="3">
+  <div class="chh"><div class="k">第三章</div><h2><span class="hl">原來，還有這樣的名字</span></h2><p>一個新的名詞出現了。但要不要使用它，變成另一個問題。</p></div>
+  <div class="when st">晚上十一點・訊息</div>
+  <div class="ln yq st"><b>予喬</b><p>我在 IG 看到一個詞，叫酷兒柏拉圖式關係，QPR。跟我們好像欸。你覺得咧？</p></div>
+  <div class="st hold">
+    <div class="cards">
+      <button class="flip" aria-pressed="false"><span class="front"><b>這個詞從哪裡來？</b><span class="hint">點一下翻面</span></span><span class="back"><b>這個詞從哪裡來？</b><span class="txt">2010 年由無性戀、無浪漫社群的寫作者 Kaz 與 S.E. Smith 提出，用來描述「不是戀愛，也不只是朋友」的重要關係。</span><span class="hint">再點一下翻回來</span></span></button>
+      <button class="flip" aria-pressed="false"><span class="front"><b>跟友情差在哪？</b><span class="hint">點一下翻面</span></span><span class="back"><b>跟友情差在哪？</b><span class="txt">不是更親密，而是兩件事：雙方都覺得「朋友」不足以描述；承諾被說出來、一起約定。</span><span class="hint">再點一下翻回來</span></span></button>
+      <button class="flip" aria-pressed="false"><span class="front"><b>一定要是無浪漫的人嗎？</b><span class="hint">點一下翻面</span></span><span class="back"><b>一定要是無浪漫的人嗎？</b><span class="txt">不用。有浪漫傾向、談過戀愛的人，也可能擁有 QPR。</span><span class="hint">再點一下翻回來</span></span></button>
+    </div>
+    <p class="note">延伸閱讀：<a href="https://www.facebook.com/share/1CJyvbBgwB/?mibextid=WC7FNe">台灣無浪漫小組 QPR 介紹圖卡（Facebook）</a>｜翻完卡片，按「繼續」。</p>
+  </div>
+  <div class="when st">隔天・咖啡店</div>
+  <div class="ln zq st"><b>芷晴</b><p>我們一直被大家說是女友，我一直在解釋，你現在又要我換一個名字？</p></div>
+  <div class="ln yq st"><b>予喬</b><p>你不用現在決定啦，我就是跟你分享，我們也可以永遠不用這個名字啊。</p></div>
+  <div class="past st">
+  <div class="big">回想</div>
+  <div class="when">兩年前・預立醫療照護諮商門診</div>
+  <p class="narr st">芷晴請予喬當她的醫療委任代理人。這天，她們和芷晴的媽媽一起走進預立醫療照護諮商門診。</p>
+  <div class="ln nu st"><b>護理師</b><p>等一下醫師會一項一項說明，不用今天一次想清楚。以後隨時可以改，只要本人意識清楚就可以。</p></div>
+  <p class="narr st">芷晴在表格上，一格一格慢慢勾選。</p>
+  <div class="ln sw st"><b>社工師</b><p>（轉向媽媽）媽媽，今天請您一起來，是因為這個決定也會影響身邊的人。您聽了之後，有什麼想法嗎？</p></div>
+  <div class="ln mom st"><b>媽媽</b><p>（沉默了一下，看著坐在芷晴旁邊的予喬）你怎麼會讓朋友幫你做決定？她是你的誰？</p></div>
+  <div class="think st"><small>那時候</small>芷晴沒有回答。她還沒有一個詞。</div>
+  <div class="ln sw st"><b>社工師</b><p>沒關係，這個問題可以慢慢想，今天不用急著回答。</p></div>
+  <div class="when st">諮商室外</div>
+  <div class="ln yq st"><b>予喬</b><p>剛剛阿姨問你的，你想好要怎麼說了嗎？</p></div>
+  <div class="ln zq st"><b>芷晴</b><p>還沒。</p></div>
+  <p class="note st">醫療委任代理人不限親屬，須成年、具行為能力並書面同意（《病人自主權利法》第 10 條）；預立醫療照護諮商須有二親等內親屬至少一人參與（第 9 條）。</p>
+  </div>
+</section>
+
+<section class="sc" data-ch="4">
+  <div class="chh"><div class="k">第四章</div><h2><span class="hl">當她把關係帶進諮商室</span></h2><p>同一段話，三位心理師。三位都出於善意。</p></div>
+  <div class="when st">諮商室內</div>
+  <p class="narr st">芷晴因為工作與家庭壓力，已經和心理師固定晤談數年。這一次，她主動提起和予喬的「關係」帶來的困惑。</p>
+  <div class="think st"><small>芷晴心裡想</small>要不要講予喬的事？最近已經覺得解釋到好煩了。講了，應該不會又被說「那就是喜歡吧」？</div>
+  <div class="ask st hold" id="q3">
+    <div class="tag">換你聽聽・三位都可以點開</div>
+    <h4>同一段話，三位心理師怎麼回應？</h4>
+    <div class="said"><b>芷晴說</b><q>最近很多人說我跟予喬在一起。我們真的沒有，我不想跟她交往，她也說不想。可是說她是朋友，好像又跟我其他朋友不太像⋯⋯被問久了，我也開始懷疑自己。</q><br>接著她說起自己想要的相處：生病時有人陪、做重要決定時有人一起想、過年過節有個地方可以去。</div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" aria-controls="t1" id="b1">心理師一<span class="seen">正在看</span></button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="t2" id="b2">心理師二<span class="seen">還沒看</span></button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="t3" id="b3">心理師三<span class="seen">還沒看</span></button>
+    </div>
+    <div class="tp" role="tabpanel" id="t1" aria-labelledby="b1">
+      <div class="ln th"><b>心理師</b><p>聽起來，你好像是想要一個很要好的閨蜜？</p></div>
+      <div class="think"><small>芷晴心裡想</small>閨蜜⋯⋯好像也可以這樣說吧。可是為什麼，好像還是有點不一樣？</div>
+      <div class="stop"><div class="k">這段回應裡出現的名字</div><div class="bxs"><span>閨蜜</span></div><p>用了一個現成的詞。如果個案覺得貼切，也是一種選擇；值得留意的是，這是不是個案認知裡唯一的選項。</p></div>
+    </div>
+    <div class="tp" role="tabpanel" id="t2" aria-labelledby="b2" hidden>
+      <div class="ln th"><b>心理師</b><p>我有注意到，你每次提到她的時候都特別放鬆。我聽過酷兒柏拉圖式關係，不過我也好奇，會不會是你們還沒準備好走到戀愛那一步？有時候我們會用「不是戀愛」，來保護一段很怕失去的關係。</p></div>
+      <div class="think"><small>芷晴心裡想</small>連知道這個詞的人，也覺得我們只是「還沒」。</div>
+      <div class="stop"><div class="k">這段回應裡出現的名字</div><div class="bxs"><span>戀愛（還沒準備好）</span></div><p>知道新的詞，卻仍用戀愛的腳本理解這段關係，把個案的共識看成「還沒準備好」。</p></div>
+    </div>
+    <div class="tp" role="tabpanel" id="t3" aria-labelledby="b3" hidden>
+      <div class="ln th"><b>心理師</b><p>被問久了會開始懷疑自己，這很難受。你剛剛說「跟其他朋友不太像」，可以多說一點嗎？如果不用「朋友」或「女友」，你會怎麼形容她？</p></div>
+      <p class="narr">（芷晴提到予喬傳給她的詞：QPR）</p>
+      <div class="ln th"><b>心理師</b><p>這個詞對你來說貼切嗎？這段關係也可以讀作「閨蜜」，或者暫時沒有名字，我們可以慢慢看。</p></div>
+      <div class="think"><small>芷晴心裡想</small>第一次，有人把所有的名詞攤開給我看，而且讓我自己挑。</div>
+      <div class="stop"><div class="k">這段回應裡出現的名字</div><div class="bxs"><span>閨蜜</span><span>QPR</span><span>朋友</span><span class="d">暫時沒有名字</span></div><p>把可能的名字都攤開，包括現成的詞，也保留個案都不選的權利。</p></div>
+    </div>
+    <p class="note">三位心理師都出於善意，也都用了常見的諮商技巧。差別不在於哪個名字比較對，而在於回應裡出現了哪些名字，以及最後由誰來決定。<span class="ext">延伸：李亭萱、趙淑珠（2025）列出諮商中應避免的否認性語言，例如「你應該不是」「不要想太多」。</span></p>
+  </div>
+</section>
+
+<section class="sc" data-ch="5">
+  <div class="chh"><div class="k">第五章</div><h2><span class="hl">有了名字，然後呢？</span></h2><p>使用了同一個詞描述關係，不一定代表對這個詞帶來的承諾有一樣的認知。</p></div>
+  <div class="when st">幾週後</div>
+  <div class="ln zq st"><b>芷晴</b><p>你上次講到的那個 QPR，我想試試看用這個詞。因為我也覺得這個描述比較像我們。</p></div>
+  <p class="narr ind st">（因為知道可以不選，好像壓力沒那麼大了。）</p>
+  <div class="ln yq st"><b>予喬</b><p>那過年你要不要來我家吃年夜飯？以後我們也可以一起看房子，住近一點。</p></div>
+  <div class="ln zq st"><b>芷晴</b><p>（愣住）我以為 QPR 只是讓我們終於有個名詞，說明現在的位置。我沒想到它會多出這些。</p></div>
+  <div class="ln yq st"><b>予喬</b><p>對我來說，願意用這個名字，就是一種承諾。</p></div>
+  <p class="narr st">同一個詞，對予喬是承諾，對芷晴是描述。她們同意了同一個名字，卻還沒討論它的內容。</p>
+</section>
+
+<section class="sc" data-ch="5">
+  <div class="ask st hold" id="q4">
+    <div class="tag">換你整理</div>
+    <h4>她們已經說好了什麼？還有什麼沒談過？</h4>
+    <p class="lead2">芷晴和予喬都同意用 QPR 這個名詞來描述關係，但對它包含哪些事，想的不太一樣。你一路看下來，覺得下面這些事，有哪些是她們已經說好了，哪些還沒談過呢？</p>
+    <div class="sort" id="sort"></div>
+    <div class="board" id="board"></div>
+    <div class="fb" id="q4fb" hidden><p><b>對照故事：</b>互為緊急聯絡人、醫療委任代理人，是兩年前就說好的事；年夜飯和搬到附近，是予喬剛剛才提出的；對別人怎麼介紹彼此，她們還沒談過。</p><p class="soft">即使對關係有了一個共識的名字，內容還要兩個人一起討論，需要將彼此的期待說出來，當然也可以滾動式調整。</p></div>
+    <button class="btn gh" id="q4reset">重新整理</button>
+  </div>
+</section>
+
+<section class="sc" data-ch="5">
+  <div class="when st">書店打烊後</div>
+  <p class="narr st">兩人把「還沒談過的」寫在一張紙上。那一欄，比想像中長。</p>
+  <div class="ln yq st"><b>予喬</b><p>原來這些都沒有討論過⋯⋯</p></div>
+  <div class="ln zq st"><b>芷晴</b><p>我們還能一起做好多事情。</p></div>
+  <div class="when st">回家的路上</div>
+  <p class="narr st">芷晴的手機亮了一下，是那個朋友群組。</p>
+  <div class="end st">
+    <div class="hd"><i></i>🩶✨<small>11 位朋友</small></div>
+    <div class="m"><b>小柔</b><span>欸，你們真的沒在一起嗎？</span></div>
+    <div class="draft st" data-text="沒有啊，我們有討論過" aria-label="芷晴打了「沒有啊，我們有討論過」，又刪掉"><span class="dt">沒有啊，我們有討論過</span></div>
+    <div class="m mine st"><span>她是我很重要的人。不是女友，也不只是朋友。</span></div>
+  </div>
+</section>
+
+<section class="sc big2" data-ch="6">
+  <h2 class="one">故事結束了，關於關係的問題還沒有⋯⋯</h2>
+  <div class="three">
+    <p class="st">有些關係不會走向戀愛，也不一定能用熟悉的詞說清楚。</p>
+    <p class="st">找到一個名字，可以是一種開始；怎麼理解它、怎麼生活在其中，仍然需要當事人自己決定與協商。</p>
+    <p class="st">而我們能做的，也許是先不要急著替他們回答。</p>
+    <div class="endline st" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section class="sc big2" data-ch="6">
+  <h2>陪伴一段關係時，可以問問看</h2>
+  <p class="lead">給助人者的提問卡。<br>以下問題可以依照晤談情境選擇使用，不需要照順序，沒有既定問法，也沒有標準答案。</p>
+  <div class="qgrid">
+    <div class="qc"><small>從當事人的描述開始了解關係</small><span>你會怎麼形容你和這個人的關係？</span></div>
+    <div class="qc"><small>探索命名，探索語言與關係的落差</small><span>「朋友」這個詞，能說出你們關係的哪些部分？又有哪些部分說不出來？</span></div>
+    <div class="qc"><small>看見社會期待，理解外界影響</small><span>別人的疑問或看法，有沒有影響你理解這段關係的方式？</span></div>
+    <div class="qc"><small>不預設名詞內涵，探索關係意義</small><span>如果用這個詞稱呼你們的關係，它對你來說代表什麼？</span></div>
+    <div class="qc"><small>允許不命名，保留自主空間</small><span>如果現在還不想替這段關係命名，你希望我先理解什麼？</span></div>
+  </div>
+</section>
+
+<section class="sc big2 refs" data-ch="6">
+  <h2>關於這個故事</h2>
+  <p>予喬和芷晴是合成角色：她們的經驗由多個公開的社群敘述與研究中常見的經驗模式組成，不對應任何真實個人（Willis, 2019）。人物頭像為示意插圖。</p>
+  <p class="res"><span>社群資源：</span><span><a href="https://www.facebook.com/asex.zh/?locale=zh_TW">台灣無性戀小組</a>、<a href="https://www.facebook.com/people/%E5%8F%B0%E7%81%A3%E7%84%A1%E6%B5%AA%E6%BC%AB%E5%B0%8F%E7%B5%84-Taiwan-Aromantic-Group/61563911851824/">台灣無浪漫小組</a><br><a href="https://www.asexuality.org/">AVEN（無性戀社群，英文）</a>、<a href="https://aromanticism.org/">AUREA（無浪漫社群，英文）</a></span></p>
+  <details>
+    <summary>參考文獻</summary>
+    <ul>
+      <li>李亭萱、趙淑珠（2025）。以探討無性戀大傘作為諮商實務之啟示。輔導季刊，61(4)，81–94。</li>
+      <li>病人自主權利法（2021 年修正）。第 9、10 條。</li>
+      <li>AUREA. (2020, October 23). <i>What do you mean by platonic?</i> https://aromanticism.org/en/news-feed/defining-platonic</li>
+      <li>Chasin, C. J. D. (2019). Asexuality and the re/construction of sexual orientation. In B. L. Simula, J. E. Sumerau, &amp; A. Miller (Eds.), <i>Expanding the rainbow: Exploring the relationships of bi+, polyamorous, kinky, ace, intersex, and trans people</i> (pp. 209–219). Brill.</li>
+      <li>van Anders, S. M. (2015). Beyond sexual orientation: Integrating gender/sex and diverse sexualities via sexual configurations theory. <i>Archives of Sexual Behavior, 44</i>, 1177–1213.</li>
+      <li>Willis, R. (2019). The use of composite narratives to present interview findings. <i>Qualitative Research, 19</i>(4), 471–480.</li>
+    </ul>
+  </details>
+  <p class="foot">多元性別諮商・期末倡議成果｜你們真的沒在一起嗎？──酷兒柏拉圖式關係（QPR）的命名詮釋權<span class="sig">Created by 馥榆　2026.11–12</span></p>
+</section>
+
+</main>
+
+<footer class="bot side">
+  <div class="prog" id="prog"></div>
+  <div class="ctr">
+    <button class="nb gh" id="prev">上一頁</button>
+    <span class="hint" id="hint">點畫面可以略過等待</span>
+    <button class="nb" id="next">開始</button>
+  </div>
+</footer>
+
+<script>
+{
+  const body = document.body;
+  const stage = document.getElementById('stage');
+  const scenes = [...document.querySelectorAll('.sc')];
+  const nextB = document.getElementById('next');
+  const prevB = document.getElementById('prev');
+  const hint = document.getElementById('hint');
+  const chapL = document.getElementById('chap');
+  const readB = document.getElementById('readB');
+  const menuB = document.getElementById('menuB');
+  const menu = document.getElementById('menu');
+  const prog = document.getElementById('prog');
+  const NAMES = ['開頭', '第一章', '第二章', '第三章', '第四章', '第五章', '結尾'];
+  const MENU = ['開頭', '第一章　同一段關係，不一樣的答案', '第二章　當別人的答案，變成自己的疑問', '第三章　原來，還有這樣的名字', '第四章　當她把關係帶進諮商室', '第五章　有了名字，然後呢？', '結尾與提問卡'];
+  const AV = ['yq', 'zq', 'xr', 'fr', 'co', 'mom', 'th', 'nu', 'sw'];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const beatsOf = s => [...s.querySelectorAll('.st')];
+  const chOf = i => Number(scenes[i].dataset.ch);
+  const firstOf = c => scenes.findIndex(s => Number(s.dataset.ch) === c);
+  const isHold = e => !!e && e.classList.contains('hold');
+  let cur = 0, step = 0, busy = false, timer = 0;
+
+  document.querySelectorAll('.ln').forEach(ln => {
+    const key = AV.find(k => ln.classList.contains(k)) || 'co';
+    const b = ln.querySelector('b');
+    const name = b.textContent;
+    b.textContent = '';
+    b.insertAdjacentHTML('beforeend', '<svg class="av" viewBox="0 0 48 48" aria-hidden="true"><use href="#av-' + key + '"/></svg>');
+    const sp = document.createElement('span');
+    sp.textContent = name;
+    b.appendChild(sp);
+  });
+
+  const groups = NAMES.map((n, c) => scenes.filter(s => Number(s.dataset.ch) === c).length);
+  prog.innerHTML = groups.map(n => '<i style="flex:' + n + '"><b></b></i>').join('');
+  const fills = [...prog.querySelectorAll('b')];
+  menu.innerHTML = MENU.map((m, c) => '<button data-c="' + c + '">' + m + '</button>').join('');
+
+  const fitEls = [...document.querySelectorAll('.flip .front b, .qc span')];
+  const fit = () => fitEls.forEach(el => {
+    el.style.width = '';
+    if (!el.offsetParent) return;
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    const ws = [...r.getClientRects()].map(x => x.width);
+    if (ws.length > 1) el.style.width = Math.ceil(Math.max(...ws)) + 2 + 'px';
+  });
+  window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+  const paint = () => {
+    scenes.forEach((s, i) => s.classList.toggle('on', i === cur));
+    const bs = beatsOf(scenes[cur]);
+    bs.forEach((e, k) => e.classList.toggle('wait', k >= step));
+    fit();
+    const more = step < bs.length;
+    const held = more && isHold(bs[step - 1]);
+    nextB.textContent = cur === 0 ? '開始' : held ? '繼續' : more ? '略過' : cur === scenes.length - 1 ? '回到開頭' : '下一頁';
+    hint.textContent = held ? '看完了，按「繼續」' : more ? '點畫面可以略過等待' : '按「下一頁」或 →';
+    prevB.disabled = cur === 0;
+    const c = chOf(cur);
+    chapL.textContent = NAMES[c];
+    const first = firstOf(c);
+    fills.forEach((f, k) => {
+      f.style.width = k < c ? '100%' : k > c ? '0%' : ((cur - first + 1) / groups[c] * 100) + '%';
+    });
+  };
+
+  const delayFor = e => {
+    if (!e) return 500;
+    if (e.classList.contains('when')) return 900;
+    if (e.classList.contains('past')) return 1300;
+    if (e.classList.contains('end')) return 1800;
+    if (e.classList.contains('draft')) return 3200;
+    if (e.classList.contains('endline')) return 800;
+    const n = e.textContent.replace(/\s+/g, '').length;
+    return Math.min(3800, Math.max(1500, 900 + n * 60));
+  };
+
+  const runDraft = e => {
+    const full = e.dataset.text, dt = e.querySelector('.dt'), run = {};
+    e._run = run;
+    e.classList.remove('gone');
+    e.classList.add('typing');
+    dt.textContent = '';
+    let i = 0;
+    const live = () => e._run === run;
+    const type = () => {
+      if (!live()) return;
+      if (i < full.length) { i++; dt.textContent = full.slice(0, i); setTimeout(type, 110); }
+      else setTimeout(del, 900);
+    };
+    const del = () => {
+      if (!live()) return;
+      if (i > 0) { i--; dt.textContent = full.slice(0, i); setTimeout(del, 50); }
+      else setTimeout(() => { if (!live()) return; e.classList.remove('typing'); e.classList.add('gone'); dt.textContent = full; }, 250);
+    };
+    type();
+  };
+
+  const showBeat = e => {
+    if (e.classList.contains('draft') && !reduce) runDraft(e);
+    e.classList.remove('pop');
+    void e.offsetWidth;
+    e.classList.add('pop');
+    e.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+  };
+
+  const schedule = () => {
+    clearTimeout(timer);
+    const bs = beatsOf(scenes[cur]);
+    if (step >= bs.length || isHold(bs[step - 1]) || body.classList.contains('read')) return;
+    timer = setTimeout(revealOne, step === 0 ? 450 : delayFor(bs[step - 1]));
+  };
+
+  const revealOne = () => {
+    const bs = beatsOf(scenes[cur]);
+    if (step >= bs.length) return;
+    step++;
+    paint();
+    showBeat(bs[step - 1]);
+    schedule();
+  };
+
+  const go = (i, full) => {
+    if (busy) return;
+    clearTimeout(timer);
+    const swap = () => {
+      scenes.forEach(s => s.classList.remove('leave', 'enter'));
+      cur = i;
+      const n = beatsOf(scenes[cur]).length;
+      step = full || reduce ? n : 0;
+      paint();
+      stage.scrollTop = 0;
+      void scenes[cur].offsetWidth;
+      scenes[cur].classList.add('enter');
+      busy = false;
+      schedule();
+    };
+    if (reduce) return swap();
+    busy = true;
+    scenes[cur].classList.add('leave');
+    setTimeout(swap, 300);
+  };
+
+  const next = () => {
+    if (body.classList.contains('read') || busy) return;
+    const bs = beatsOf(scenes[cur]);
+    if (step < bs.length) {
+      clearTimeout(timer);
+      if (isHold(bs[step - 1])) { revealOne(); return; }
+      let last = null;
+      while (step < bs.length) {
+        step++;
+        last = bs[step - 1];
+        if (isHold(last)) break;
+      }
+      paint();
+      showBeat(last);
+      schedule();
+      return;
+    }
+    go(cur < scenes.length - 1 ? cur + 1 : 0);
+  };
+  const prev = () => { if (cur > 0 && !body.classList.contains('read')) go(cur - 1, true); };
+
+  nextB.addEventListener('click', next);
+  prevB.addEventListener('click', prev);
+  stage.addEventListener('click', e => {
+    if (e.target.closest('button,a,label,input,summary,details,.ask,.cards,.qgrid')) return;
+    if (String(getSelection ? getSelection() : '').length) return;
+    const bs = beatsOf(scenes[cur]);
+    if (step < bs.length && !isHold(bs[step - 1])) next();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,button,summary,a') && (e.key === ' ' || e.key === 'Enter')) return;
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Escape') closeMenu();
+  });
+
+  const closeMenu = () => { menu.hidden = true; menuB.setAttribute('aria-expanded', 'false'); };
+  menuB.addEventListener('click', e => {
+    e.stopPropagation();
+    menu.hidden = !menu.hidden;
+    menuB.setAttribute('aria-expanded', String(!menu.hidden));
+  });
+  menu.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const i = firstOf(Number(b.dataset.c));
+    closeMenu();
+    if (body.classList.contains('read')) { scenes[i].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); return; }
+    go(i);
+  });
+  document.addEventListener('click', e => { if (!menu.hidden && !e.target.closest('#menu,#menuB')) closeMenu(); });
+
+  const setRead = on => {
+    clearTimeout(timer);
+    body.classList.toggle('read', on);
+    readB.textContent = on ? '故事模式' : '全文閱讀';
+    stage.scrollTop = 0;
+    if (!on) { paint(); schedule(); } else fit();
+  };
+  readB.addEventListener('click', () => {
+    const on = !body.classList.contains('read');
+    setRead(on);
+    try { location.hash = on ? 'read' : 'story'; } catch (err) {}
+  });
+  window.addEventListener('hashchange', () => setRead(location.hash === '#read'));
+
+  const q1 = document.getElementById('q1');
+  q1.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    q1.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    q1.querySelector('.fb').hidden = false;
+  }));
+
+  document.getElementById('q2o').addEventListener('change', () => {
+    let any = false;
+    document.querySelectorAll('#q2o input').forEach(inp => {
+      const fbp = inp.closest('label').nextElementSibling;
+      fbp.hidden = !inp.checked;
+      if (inp.checked) any = true;
+    });
+    document.querySelector('#q2 .fb').hidden = !any;
+  });
+
+  document.querySelectorAll('.flip').forEach(c => c.addEventListener('click', () => {
+    const on = c.getAttribute('aria-pressed') !== 'true';
+    c.setAttribute('aria-pressed', String(on));
+    fit();
+  }));
+
+  const tabs = [...document.querySelectorAll('.tab')];
+  const seen = new Set(['b1']);
+  tabs.forEach(t => t.addEventListener('click', () => {
+    seen.add(t.id);
+    tabs.forEach(x => {
+      const sel = x === t;
+      x.setAttribute('aria-selected', String(sel));
+      document.getElementById(x.getAttribute('aria-controls')).hidden = !sel;
+      x.querySelector('.seen').textContent = sel ? '正在看' : (seen.has(x.id) ? '看過了' : '還沒看');
+    });
+  }));
+
+  const items = ['互為緊急聯絡人', '醫療委任代理人', '一起吃年夜飯', '搬到彼此附近', '對別人怎麼介紹彼此'];
+  const cats = ['已經說好的', '還沒談過的'];
+  let pick = {};
+  const sort = document.getElementById('sort');
+  const board = document.getElementById('board');
+  const fb4 = document.getElementById('q4fb');
+  const render = () => {
+    sort.innerHTML = items.map((it, i) => '<div class="row"><span class="it">' + it + '</span><div class="seg">' +
+      cats.map((c, j) => '<button data-i="' + i + '" data-j="' + j + '" aria-pressed="' + (pick[i] === j) + '">' + c + '</button>').join('') +
+      '</div></div>').join('');
+    board.innerHTML = cats.map((c, j) => '<div class="col"><h5>' + c + '</h5>' +
+      items.filter((it, i) => pick[i] === j).map(it => '<div>' + it + '</div>').join('') + '</div>').join('');
+    fb4.hidden = Object.keys(pick).length < items.length;
+  };
+  sort.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    pick[b.dataset.i] = Number(b.dataset.j);
+    render();
+  });
+  document.getElementById('q4reset').addEventListener('click', () => { pick = {}; render(); });
+  render();
+
+  paint();
+  if (location.hash === '#read') setRead(true);
+}
+</script>
+</body>
+</html>
